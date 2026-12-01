@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mock Test Analyser</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--ink:#1E2340;--mute:#64698A;--line:#E1E4F3;--card:#fff;--brand:#4F46E5;--brand2:#7C3AED;--sky:#0EA5E9;--grad:linear-gradient(100deg,#4F46E5,#7C3AED 60%,#0EA5E9);--red:#DC2626;--amb:#D97706;--grn:#16A34A;--r:14px;--sh:0 4px 18px rgba(79,70,229,.08)}
+*{box-sizing:border-box;margin:0}
+body{font:15px/1.5 Figtree,system-ui,sans-serif;color:var(--ink);min-height:100vh;background:linear-gradient(135deg,#EEF2FF 0%,#F5F3FF 45%,#E8F7FD 100%) fixed}
+h1,h2,h3{font-family:"Bricolage Grotesque",Figtree,sans-serif;line-height:1.2}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brand2);outline-offset:2px}
+.hide{display:none!important}
+.top{background:var(--grad);color:#fff;display:flex;align-items:center;gap:18px;padding:12px 24px;flex-wrap:wrap;box-shadow:0 2px 14px rgba(79,70,229,.25)}
+.brand{display:flex;align-items:center;gap:10px;font:700 18px "Bricolage Grotesque",sans-serif}
+.bubbles{display:flex;gap:3px}.bubbles i{width:10px;height:10px;border:2px solid #fff;border-radius:50%}.bubbles i:nth-child(2){background:#fff}
+nav{display:flex;gap:4px;flex:1}
+nav button{background:none;border:0;color:#e4e6ff;padding:8px 14px;border-radius:9px;cursor:pointer;white-space:nowrap}
+nav button[aria-current=true]{background:#fff;color:var(--brand);font-weight:600}
+.who{display:flex;align-items:center;gap:10px;font-size:14px}
+.who button{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:9px;padding:5px 12px;cursor:pointer}
+main{max-width:1180px;margin:0 auto;padding:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--sh)}
+.btn{background:var(--grad);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:600;cursor:pointer;box-shadow:0 3px 10px rgba(79,70,229,.3)}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:#fff;color:var(--brand);border:1px solid #C7CBF5;box-shadow:none}
+.btn.sm{padding:7px 12px;font-size:13px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff}
+input:focus,select:focus,textarea:focus{border-color:var(--brand)}
+textarea{min-height:110px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.head h2{font-size:26px}.head p{color:var(--mute)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;padding:7px 14px;border-radius:9px;cursor:pointer;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--grad);color:#fff;font-weight:600}
+#auth{min-height:100vh;display:grid;place-items:center;padding:20px}
+#auth .card{width:min(410px,100%);padding:28px}
+#auth h1{font-size:28px;margin:14px 0 4px}
+#auth .sub{color:var(--mute);margin-bottom:18px}.f{margin-bottom:14px}
+.err{color:var(--red);font-size:14px;min-height:20px;margin-bottom:8px}
+.sw{background:none;border:0;color:var(--brand);cursor:pointer;margin-top:14px;font-weight:600}
+.note{font-size:12px;color:var(--mute);margin-top:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:16px}
+.kpi b{display:block;font:700 30px "Bricolage Grotesque",sans-serif}.kpi span{color:var(--mute);font-size:13px}
+.kpi.main{background:var(--grad);color:#fff;border:0}.kpi.main span{color:#e4e6ff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px;margin-bottom:16px}
+.card h3{font-size:17px;margin-bottom:2px}.card .sub{color:var(--mute);font-size:13px;margin-bottom:12px}
+.cv{position:relative;height:290px}
+ul.ins{list-style:none;padding:0;display:grid;gap:10px}
+ul.ins li{padding-left:12px;border-left:3px solid var(--brand2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{padding:4px 10px;border-radius:20px;font-size:13px}.chip small{opacity:.7;margin-left:4px}
+.chip.r{background:#FDE8E8;color:#991B1B}.chip.y{background:#FEF3C7;color:#92400E}.chip.g{background:#DCFCE7;color:#166534}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}
+.sec{border:1px solid var(--line);border-left:5px solid var(--brand);border-radius:12px;padding:16px;margin-bottom:14px;background:#FBFBFF}
+.sec .row{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
+.sec .row.t{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.sec-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.sec-h input{max-width:240px;font-weight:600}
+.acc{font-size:13px;color:var(--mute);margin-left:auto}
+.x{background:none;border:0;color:var(--red);cursor:pointer;font-size:13px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-weight:600;font-size:13px}
+.pill{padding:2px 9px;border-radius:12px;font-size:12px;background:#EEF0FF;margin-right:4px;display:inline-block}
+.tag{padding:2px 9px;border-radius:12px;font-size:12px;font-weight:600}.tag.full{background:#E0E7FF;color:#3730A3}.tag.sec{background:#E0F2FE;color:#075985}
+.empty{text-align:center;padding:44px 20px}.empty h3{font-size:22px;margin-bottom:6px}.empty p{color:var(--mute);margin-bottom:16px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;z-index:9;max-width:90vw}
+@media(max-width:700px){
+ main{padding:14px 14px 96px}.top{padding:10px 14px}
+ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5;justify-content:space-around;flex:none}
+ nav button{color:var(--mute);flex:1}nav button[aria-current=true]{background:#EEF0FF;color:var(--brand)}
+ .who{margin-left:auto}.head h2{font-size:22px}.cv{height:250px}
+ .kpis{grid-template-columns:1fr 1fr}.kpi b{font-size:24px}
+ .seg{width:100%}.seg button{flex:1;padding:7px 4px}
+ .tw{overflow:visible;padding:10px}
+ table,thead,tbody,tr,td{display:block}thead{display:none}
+ tr{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:6px}
+ td{border:0;padding:4px 6px;white-space:normal;display:flex;justify-content:space-between;gap:10px;text-align:right}
+ td::before{content:attr(data-l);color:var(--mute);font-weight:600;font-size:12px;text-align:left}
+}
+</style>
+</head>
+<body>
+
+<section id="auth">
+  <div class="card">
+    <div class="brand" style="background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent"><span class="bubbles" style="filter:none"><i style="border-color:#4F46E5"></i><i style="background:#7C3AED;border-color:#7C3AED"></i><i style="border-color:#0EA5E9"></i></span>Mock Test Analyser</div>
+    <h1 id="aTitle">Sign in</h1>
+    <p class="sub">Track every mains mock, section by section.</p>
+    <form id="authForm">
+      <div class="f"><label for="uname">Username</label><input id="uname" autocomplete="username" required minlength="3"></div>
+      <div class="f"><label for="upass">Password</label><input id="upass" type="password" autocomplete="current-password" required minlength="6"></div>
+      <div class="err" id="aErr" role="alert"></div>
+      <button class="btn" style="width:100%" id="aBtn">Sign in</button>
+    </form>
+    <button class="sw" id="aSw" type="button">New here? Create an account</button>
+    <p class="note">Draft version: accounts and data are saved in this browser only. Use Export to back up, or connect Supabase or Firebase to sync across devices.</p>
+  </div>
+</section>
+
+<div id="app" class="hide">
+  <header class="top">
+    <div class="brand"><span class="bubbles"><i></i><i></i><i></i></span>Mock Analyser</div>
+    <nav id="nav">
+      <button data-v="dash" aria-current="true">Dashboard</button>
+      <button data-v="add">Add mock</button>
+      <button data-v="list">All mocks</button>
+    </nav>
+    <div class="who"><span id="whoName"></span><button id="logout">Log out</button></div>
+  </header>
+  <main>
+    <section id="v-dash">
+      <div class="head"><div><h2>Your progress</h2><p id="dSub"></p></div>
+        <div class="seg" id="flt" role="group" aria-label="Test type"><button data-f="all" aria-pressed="true">All</button><button data-f="full" aria-pressed="false">Full-length</button><button data-f="sectional" aria-pressed="false">Sectional</button></div></div>
+      <div id="dEmpty" class="card empty hide"><h3>No mocks added yet</h3><p>Add a mock, paste AI-made JSON, or import your Excel sheet to see graphs.</p>
+        <button class="btn" data-go="add">Add a mock</button> <button class="btn ghost" id="loadSample">Load sample data</button></div>
+      <div id="dNone" class="card empty hide"><h3>Nothing in this view yet</h3><p>You haven’t added any mocks of this type.</p><button class="btn" data-go="add">Add a mock</button></div>
+      <div id="dBody">
+        <div class="kpis" id="kpis"></div>
+        <div class="grid">
+          <div class="card"><h3>Score and percentile trend</h3><p class="sub">Overall score % and percentile across mocks</p><div class="cv"><canvas id="c1"></canvas></div></div>
+          <div class="card"><h3>Section-wise score trend</h3><p class="sub">Score % in each section, mock by mock</p><div class="cv"><canvas id="c2"></canvas></div></div>
+          <div class="card"><h3>Section strength</h3><p class="sub">Average score % and accuracy %</p><div class="cv"><canvas id="c3"></canvas></div></div>
+          <div class="card"><h3>Time and accuracy</h3><p class="sub">Average minutes spent vs accuracy % per section</p><div class="cv"><canvas id="c4"></canvas></div></div>
+        </div>
+        <div class="grid">
+          <div class="card"><h3>What the data says</h3><p class="sub">Generated from your mocks</p><ul class="ins" id="ins"></ul></div>
+          <div class="card"><h3>Red, yellow and green areas</h3><p class="sub">Most frequent topics across mocks</p>
+            <label><i class="dot" style="background:var(--red)"></i>Red: weak</label><div class="chips" id="tr"></div>
+            <label><i class="dot" style="background:#F59E0B"></i>Yellow: average</label><div class="chips" id="ty"></div>
+            <label><i class="dot" style="background:var(--grn)"></i>Green: strong</label><div class="chips" id="tg"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="v-add" class="hide">
+      <div class="head"><div><h2 id="addH">Add a mock</h2><p>Paste JSON from a scorecard screenshot, or fill the form.</p></div></div>
+      <div class="card" id="aiCard" style="margin-bottom:16px">
+        <h3>Paste JSON from AI</h3>
+        <p class="sub">Upload your scorecard screenshot to any AI tool with the prompt below, then paste its JSON reply here. You can edit the mock afterwards.</p>
+        <textarea id="jsonIn" placeholder='{"tests":[{"type":"full","title":"…","sections":[…]}]}' aria-label="Mock JSON"></textarea>
+        <div class="err" id="jErr" role="alert"></div>
+        <div class="acts"><button class="btn" id="jAdd" type="button">Add to my mocks</button><button class="btn ghost" id="jPrompt" type="button">Copy AI prompt</button></div>
+      </div>
+      <form id="tform" class="card">
+        <div class="row">
+          <div><label for="ttype">Test type</label><select id="ttype"><option value="full">Full-length</option><option value="sectional">Sectional</option></select></div>
+          <div><label for="ttitle">Test title</label><input id="ttitle" required placeholder="e.g. IBPS PO Mains Mock 4"></div>
+          <div><label for="tplat">Platform</label><input id="tplat" placeholder="e.g. Oliveboard"></div>
+          <div><label for="tdate">Date</label><input id="tdate" type="date" required></div>
+          <div class="ov"><label for="ttime">Total time (min)</label><input id="ttime" type="number" min="0" step="any"></div>
+          <div class="ov"><label for="tpct">Overall percentile</label><input id="tpct" type="number" min="0" max="100" step="any" placeholder="optional"></div>
+        </div>
+        <div id="secs"></div>
+        <div class="bar"><button class="btn ghost sm" type="button" id="addSec">Add section</button></div>
+        <div class="err" id="tErr" role="alert"></div>
+        <div class="acts"><button class="btn" id="saveBtn">Save mock</button><button class="btn ghost hide" id="cancelEdit" type="button">Cancel edit</button></div>
+      </form>
+      <datalist id="secNames"><option>Quant</option><option>Reasoning</option><option>English</option><option>GA</option><option>Computer</option></datalist>
+    </section>
+
+    <section id="v-list" class="hide">
+      <div class="head"><div><h2>All mocks</h2><p id="lSub"></p></div>
+        <div class="acts"><button class="btn ghost sm" id="expJ">Export JSON</button><button class="btn ghost sm" id="expX">Export Excel</button>
+        <label class="btn sm" style="margin:0;cursor:pointer;color:#fff">Import<input id="imp" type="file" accept=".json,.xlsx,.xls" class="hide"></label></div></div>
+      <div class="card tw"><table><thead><tr><th>Test</th><th>Type</th><th>Platform</th><th>Date</th><th>Score</th><th>Score %</th><th>Percentile</th><th>Sections</th><th></th></tr></thead><tbody id="tbody"></tbody></table></div>
+    </section>
+  </main>
+</div>
+<div id="toast" class="hide" role="status"></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
+const COL=["#4F46E5","#0EA5E9","#F59E0B","#EC4899","#10B981","#7C3AED"],SC={quant:COL[0],reasoning:COL[1],english:COL[2],ga:COL[3],computer:COL[4]};
+const scol=(n,i=0)=>SC[String(n).toLowerCase()]||COL[i%6];
+const FULL=["Quant","Reasoning","English","GA","Computer"];
+const HDR=["Test Title","Platform","Date","Total Time (min)","Overall Percentile","Section","Score","Max Marks","Questions","Attempted","Correct","Section Time (min)","Section Percentile","Red Area (weak)","Yellow Area (average)","Green Area (strong)"];
+let user=null,tests=[],charts={},mode="in",flt="all",editId=null;
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.remove("hide");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add("hide"),3500)};
+
+/* ---------- normalise any incoming test (form, JSON, Excel, older data) ---------- */
+const arr=v=>Array.isArray(v)?v.map(x=>String(x).trim()).filter(Boolean):String(v??"").split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);
+const nn=v=>v===""||v==null||isNaN(+v)?null:+v;
+function fixDate(d){
+  if(d instanceof Date){const x=new Date(d.getTime()+432e5);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`}
+  d=String(d??"").trim();let m;
+  if(/^\d{4}-\d{2}-\d{2}/.test(d))return d.slice(0,10);
+  if(m=d.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/))return `${m[3]}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`;
+  const p=new Date(d);return isNaN(p)?new Date().toISOString().slice(0,10):fixDate(new Date(p.getFullYear(),p.getMonth(),p.getDate()))
+}
+function norm(t,i=0){
+  const raw=t.sections||t.secs||[];
+  const secs=raw.map(s=>({name:String(s.name??s.section??"").trim(),score:nn(s.score)??0,max:nn(s.max??s.maxMarks)??0,q:nn(s.q??s.questions)??0,att:nn(s.att??s.attempted)??0,cor:nn(s.cor??s.correct)??0,time:nn(s.time??s.timeTaken)??0,pct:nn(s.pct??s.percentile),
+    red:arr(s.red??s.weak),yellow:arr(s.yellow??s.average),green:arr(s.green??s.strong)})).filter(s=>s.name);
+  let type=String(t.type??t.testType??"").toLowerCase();type=type.startsWith("sec")?"sectional":type.startsWith("f")?"full":(secs.length>1?"full":"sectional");
+  return{id:t.id||Date.now()+i,type,title:String(t.title??t.name??t.testName??"Untitled mock").trim(),platform:String(t.platform??"").trim(),date:fixDate(t.date),
+    time:nn(t.time??t.totalTime)??(type==="sectional"&&secs[0]?secs[0].time:0),pct:nn(t.pct??t.percentile??t.overallPercentile)??(type==="sectional"&&secs[0]?secs[0].pct:null),secs}
+}
+function ingest(list){
+  let a=0,u=0;
+  list.map(norm).forEach((t,i)=>{
+    if(!t.secs.length)return;
+    const k=tests.findIndex(x=>x.title===t.title&&x.date===t.date&&x.type===t.type);
+    if(k>=0){t.id=tests[k].id;tests[k]=t;u++}else{t.id=Date.now()+i+Math.random();tests.push(t);a++}
+  });
+  tests.sort((x,y)=>x.date.localeCompare(y.date));save();return[a,u];
+}
+
+/* ---------- auth ---------- */
+async function hash(p){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch{return btoa(p)}}
+$("#aSw").onclick=()=>{mode=mode==="in"?"up":"in";$("#aTitle").textContent=mode==="in"?"Sign in":"Create account";$("#aBtn").textContent=mode==="in"?"Sign in":"Create account";$("#aSw").textContent=mode==="in"?"New here? Create an account":"Have an account? Sign in";$("#aErr").textContent=""};
+$("#authForm").onsubmit=async e=>{
+  e.preventDefault();
+  const n=$("#uname").value.trim().toLowerCase(),h=await hash($("#upass").value),users=LS.get("mta_users",{});
+  if(mode==="up"){if(users[n])return $("#aErr").textContent="That username is taken. Try another.";users[n]=h;LS.set("mta_users",users)}
+  else if(users[n]!==h)return $("#aErr").textContent="Username or password is incorrect.";
+  login(n);
+};
+function login(n){user=n;localStorage.setItem("mta_session",n);tests=LS.get("mta_data_"+n,[]).map(norm);$("#auth").classList.add("hide");$("#app").classList.remove("hide");$("#whoName").textContent=n;$("#authForm").reset();$("#aErr").textContent="";show("dash")}
+$("#logout").onclick=()=>{localStorage.removeItem("mta_session");user=null;Object.values(charts).forEach(c=>c.destroy());charts={};$("#app").classList.add("hide");$("#auth").classList.remove("hide")};
+const save=()=>LS.set("mta_data_"+user,tests);
+
+/* ---------- navigation ---------- */
+function show(v){
+  ["dash","add","list"].forEach(x=>$("#v-"+x).classList.toggle("hide",x!==v));
+  $$("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v));
+  if(v==="dash")renderDash();if(v==="list")renderList();if(v==="add"&&editId===null)resetForm();
+  scrollTo(0,0);
+}
+$$("#nav button").forEach(b=>b.onclick=()=>{editId=null;show(b.dataset.v)});
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){editId=null;show(g.dataset.go)}});
+
+/* ---------- form ---------- */
+function secHTML(s={},i=0){
+  const n=(k,l,v,ph="")=>`<div><label>${l}</label><input data-k="${k}" type="number" min="0" step="any" value="${v??""}" placeholder="${ph}"></div>`;
+  const t=(k,l,v)=>`<div><label><i class="dot" style="background:${k==="red"?"var(--red)":k==="yellow"?"#F59E0B":"var(--grn)"}"></i>${l}</label><input data-k="${k}" placeholder="comma separated topics" value="${esc((v||[]).join(", "))}"></div>`;
+  return `<div class="sec" style="border-left-color:${scol(s.name,i)}">
+    <div class="sec-h"><input data-k="name" list="secNames" placeholder="Section" value="${esc(s.name||"")}" required aria-label="Section name"><span class="acc"></span><button type="button" class="x" data-rm>Remove</button></div>
+    <div class="row">${n("score","Score",s.score)}${n("max","Max marks",s.max)}${n("q","Questions",s.q)}${n("att","Attempted",s.att)}${n("cor","Correct",s.cor)}${n("time","Time (min)",s.time)}${n("pct","Percentile",s.pct,"optional")}</div>
+    <div class="row t">${t("red","Red area (weak)",s.red)}${t("yellow","Yellow area (average)",s.yellow)}${t("green","Green area (strong)",s.green)}</div></div>`;
+}
+const drawSecs=l=>{$("#secs").innerHTML=l.map((s,i)=>secHTML(s,i)).join("");$$(".sec").forEach(accHint)};
+function typeUI(){const f=$("#ttype").value==="full";$$(".ov").forEach(x=>x.classList.toggle("hide",!f))}
+function resetForm(){editId=null;$("#tform").reset();$("#tdate").value=new Date().toISOString().slice(0,10);$("#ttype").value="full";typeUI();drawSecs(FULL.map(name=>({name})));
+  $("#addH").textContent="Add a mock";$("#saveBtn").textContent="Save mock";$("#cancelEdit").classList.add("hide");$("#aiCard").classList.remove("hide");$("#tErr").textContent=""}
+function editTest(id){
+  const t=tests.find(x=>x.id==id);if(!t)return;editId=t.id;show("add");
+  $("#ttype").value=t.type;typeUI();$("#ttitle").value=t.title;$("#tplat").value=t.platform;$("#tdate").value=t.date;$("#ttime").value=t.time||"";$("#tpct").value=t.pct??"";
+  drawSecs(t.secs);$("#addH").textContent="Edit mock";$("#saveBtn").textContent="Save changes";$("#cancelEdit").classList.remove("hide");$("#aiCard").classList.add("hide");
+}
+$("#cancelEdit").onclick=()=>{editId=null;show("list")};
+$("#ttype").onchange=()=>{typeUI();const blank=!$$(".sec").some(el=>$("[data-k=score]",el).value||$("[data-k=max]",el).value);if(blank)drawSecs($("#ttype").value==="full"?FULL.map(name=>({name})):[{}])};
+$("#addSec").onclick=()=>$("#secs").insertAdjacentHTML("beforeend",secHTML({},$$(".sec").length));
+$("#secs").onclick=e=>{if(e.target.matches("[data-rm]"))e.target.closest(".sec").remove()};
+function accHint(el){const g=k=>+$(`[data-k=${k}]`,el).value||0,a=g("att");$(".acc",el).textContent=a?`Accuracy ${Math.round(g("cor")/a*100)}%`:""}
+$("#secs").oninput=e=>{const el=e.target.closest(".sec");if(el){accHint(el);if(e.target.dataset.k==="name")el.style.borderLeftColor=scol(e.target.value)}};
+$("#tform").onsubmit=e=>{
+  e.preventDefault();
+  const secs=$$(".sec").map(el=>{const g=k=>$(`[data-k=${k}]`,el).value;return{name:g("name"),score:g("score"),max:g("max"),q:g("q"),att:g("att"),cor:g("cor"),time:g("time"),pct:g("pct"),red:g("red"),yellow:g("yellow"),green:g("green")}});
+  if(!secs.length)return $("#tErr").textContent="Add at least one section.";
+  const ns=secs.map(s=>norm({sections:[s]}).secs[0]).filter(Boolean);if(ns.length!==secs.length)return $("#tErr").textContent="Give every section a name.";const bad=ns.find(s=>s.max<=0||s.cor>s.att||(s.q&&s.att>s.q));
+  if(bad)return $("#tErr").textContent=`Check “${bad.name}”: max marks must be above 0, correct can’t exceed attempted, and attempted can’t exceed questions.`;
+  const type=$("#ttype").value,t={type,title:$("#ttitle").value,platform:$("#tplat").value,date:$("#tdate").value,time:type==="full"?$("#ttime").value:ns[0].time,pct:type==="full"?$("#tpct").value:ns[0].pct,sections:secs};
+  const n=norm(t);
+  if(editId!==null){n.id=editId;tests=tests.map(x=>x.id===editId?n:x)}else tests.push(n);
+  tests.sort((a,b)=>a.date.localeCompare(b.date));save();const was=editId!==null;editId=null;toast(was?"Changes saved":"Mock added");show(was?"list":"dash");
+};
+
+/* ---------- paste JSON from AI ---------- */
+$("#jAdd").onclick=()=>{
+  try{
+    let s=$("#jsonIn").value.trim().replace(/^```(?:json)?/i,"").replace(/```$/,"").trim();
+    const j=JSON.parse(s),l=Array.isArray(j)?j:(j.tests||[j]);
+    const [a,u]=ingest(l);if(!a&&!u)throw 0;
+    $("#jsonIn").value="";$("#jErr").textContent="";toast(`${a} added, ${u} updated. Review it in All mocks.`);show("list");
+  }catch{$("#jErr").textContent="Couldn’t read that JSON. Ask the AI to return only valid JSON in the format from “Copy AI prompt”."}
+};
+$("#jPrompt").onclick=async()=>{
+  const p=`Read the attached mock test scorecard screenshot and reply with ONLY valid JSON, no explanation. Format: {"tests":[{"type":"full or sectional","title":"test name","platform":"platform name","date":"YYYY-MM-DD","time":total minutes,"pct":overall percentile or null,"sections":[{"name":"Quant, Reasoning, English, GA or Computer","score":0,"max":0,"q":total questions,"att":attempted,"cor":correct,"time":minutes,"pct":section percentile or null,"red":["weak topics"],"yellow":["average topics"],"green":["strong topics"]}]}]}. Use 0 or null for anything the screenshot does not show.`;
+  try{await navigator.clipboard.writeText(p);toast("Prompt copied")}catch{$("#jsonIn").value=p;toast("Copy the prompt from the box")}
+};
+
+/* ---------- maths ---------- */
+const sum=(a,f)=>a.reduce((x,y)=>x+f(y),0),avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,r1=x=>Math.round(x*10)/10;
+const tot=t=>({score:sum(t.secs,s=>s.score),max:sum(t.secs,s=>s.max)});
+const tpc=t=>{const x=tot(t);return x.max?x.score/x.max*100:0},spc=s=>s.max?s.score/s.max*100:0;
+const view=()=>tests.filter(t=>flt==="all"||t.type===flt);
+function aggregate(vt){
+  const m={};
+  vt.forEach(t=>t.secs.forEach(s=>{const k=s.name.toLowerCase(),a=m[k]??={name:s.name,pct:[],acc:[],att:[],time:[],tpq:[]};
+    a.pct.push(spc(s));if(s.att)a.acc.push(s.cor/s.att*100);if(s.q)a.att.push(s.att/s.q*100);a.time.push(s.time);if(s.att&&s.time)a.tpq.push(s.time*60/s.att)}));
+  return Object.entries(m).map(([k,a])=>({key:k,name:a.name,pct:avg(a.pct),acc:avg(a.acc),att:avg(a.att),time:avg(a.time),tpq:avg(a.tpq)}));
+}
+function topics(vt,kind){const c={};vt.forEach(t=>t.secs.forEach(s=>s[kind].forEach(x=>{const k=x.toLowerCase();c[k]=(c[k]||0)+1})));return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,10)}
+
+/* ---------- dashboard ---------- */
+$("#flt").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;flt=b.dataset.f;$$("#flt button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderDash()};
+function mk(id,cfg){charts[id]?.destroy();cfg.options={responsive:true,maintainAspectRatio:false,...cfg.options};charts[id]=new Chart($("#"+id),cfg)}
+function renderDash(){
+  const vt=view();$("#dEmpty").classList.toggle("hide",tests.length>0);$("#dNone").classList.toggle("hide",!tests.length||vt.length>0);$("#dBody").classList.toggle("hide",!vt.length);
+  $("#flt").classList.toggle("hide",!tests.length);
+  const nf=tests.filter(t=>t.type==="full").length;$("#dSub").textContent=tests.length?`${nf} full-length and ${tests.length-nf} sectional`:"";
+  if(!vt.length)return;
+  Chart.defaults.font.family="Figtree,system-ui,sans-serif";Chart.defaults.color="#64698A";
+  const L=vt.map(t=>t.title),P=vt.map(t=>r1(tpc(t))),ag=aggregate(vt),pc=vt.map(t=>t.pct),pcs=pc.filter(x=>x!=null);
+  $("#kpis").innerHTML=[["main",r1(P[P.length-1])+"%","Latest score"],["",r1(avg(P))+"%","Average score"],["",r1(Math.max(...P))+"%","Best score"],["",pcs.length?pcs[pcs.length-1]:"–","Latest percentile"],["",vt.length,"Mocks analysed"]].map(k=>`<div class="card kpi ${k[0]}"><b>${k[1]}</b><span>${k[2]}</span></div>`).join("");
+  mk("c1",{type:"line",data:{labels:L,datasets:[{label:"Score %",data:P,borderColor:COL[0],backgroundColor:COL[0],tension:.3,pointRadius:4},{label:"Percentile",data:pc,borderColor:COL[3],backgroundColor:COL[3],borderDash:[5,4],tension:.3,pointRadius:4,spanGaps:true}]},options:{scales:{y:{min:0,max:100}}}});
+  mk("c2",{type:"line",data:{labels:L,datasets:ag.map((a,i)=>({label:a.name,borderColor:scol(a.name,i),backgroundColor:scol(a.name,i),tension:.3,pointRadius:3,spanGaps:true,data:vt.map(t=>{const s=t.secs.find(s=>s.name.toLowerCase()===a.key);return s?r1(spc(s)):null})}))},options:{scales:{y:{suggestedMin:0,suggestedMax:100}}}});
+  const rad=ag.length>=3;
+  mk("c3",{type:rad?"radar":"bar",data:{labels:ag.map(a=>a.name),datasets:[{label:"Score %",data:ag.map(a=>r1(a.pct)),borderColor:COL[0],backgroundColor:rad?"rgba(79,70,229,.18)":COL[0]},{label:"Accuracy %",data:ag.map(a=>r1(a.acc)),borderColor:COL[1],backgroundColor:rad?"rgba(14,165,233,.15)":COL[1]}]},options:{scales:rad?{r:{min:0,max:100,ticks:{stepSize:25,backdropColor:"transparent"}}}:{y:{min:0,max:100}}}});
+  mk("c4",{data:{labels:ag.map(a=>a.name),datasets:[{type:"bar",label:"Avg time (min)",data:ag.map(a=>r1(a.time)),backgroundColor:ag.map((a,i)=>scol(a.name,i)),yAxisID:"y"},{type:"line",label:"Accuracy %",data:ag.map(a=>r1(a.acc)),borderColor:"#1E2340",backgroundColor:"#1E2340",yAxisID:"y1"}]},options:{scales:{y:{beginAtZero:true,title:{display:true,text:"minutes"}},y1:{position:"right",min:0,max:100,grid:{drawOnChartArea:false}}}}});
+  const I=[],srt=[...ag].sort((a,b)=>b.pct-a.pct);
+  if(srt.length>1)I.push(`<b>${esc(srt[0].name)}</b> is your strongest section (${r1(srt[0].pct)}% average). <b>${esc(srt[srt.length-1].name)}</b> is the weakest at ${r1(srt[srt.length-1].pct)}%.`);
+  if(P.length>=4){const k=Math.min(3,Math.floor(P.length/2)),a=avg(P.slice(-k)),b=avg(P.slice(0,k)),d=r1(a-b);I.push(d>=0?`Your last ${k} mocks average ${r1(a)}%, up ${d} points from your first ${k}.`:`Your last ${k} mocks average ${r1(a)}%, down ${Math.abs(d)} points from your first ${k}. Review what changed.`)}
+  else if(P.length>1){const d=r1(P[P.length-1]-P[0]);I.push(`Score moved ${d>=0?"up":"down"} ${Math.abs(d)} points since your first mock.`)}
+  ag.forEach(a=>{
+    if(a.acc&&a.acc<70&&a.att>75)I.push(`<b>${esc(a.name)}</b>: you attempt ${Math.round(a.att)}% of questions at ${Math.round(a.acc)}% accuracy. Skipping more uncertain questions may protect your score.`);
+    else if(a.acc>=85&&a.att&&a.att<60)I.push(`<b>${esc(a.name)}</b>: accuracy is ${Math.round(a.acc)}% but you attempt only ${Math.round(a.att)}%. You have room to attempt more.`);
+  });
+  const slow=[...ag].filter(a=>a.tpq).sort((a,b)=>b.tpq-a.tpq)[0];if(slow)I.push(`<b>${esc(slow.name)}</b> takes the longest per attempted question (about ${Math.round(slow.tpq)} seconds).`);
+  const w=topics(vt,"red")[0];if(w)I.push(`“${esc(w[0])}” is your most repeated red area (${w[1]} mock${w[1]>1?"s":""}). Start your revision there.`);
+  $("#ins").innerHTML=I.map(x=>`<li>${x}</li>`).join("")||"<li>Add more mocks to unlock insights.</li>";
+  const chips=(k,c)=>topics(vt,k).map(([t,n])=>`<span class="chip ${c}">${esc(t)}<small>×${n}</small></span>`).join("")||`<span class="sub">None logged yet.</span>`;
+  $("#tr").innerHTML=chips("red","r");$("#ty").innerHTML=chips("yellow","y");$("#tg").innerHTML=chips("green","g");
+}
+
+/* ---------- all mocks ---------- */
+function renderList(){
+  $("#lSub").textContent=`${tests.length} saved`;
+  $("#tbody").innerHTML=[...tests].reverse().map(t=>{const x=tot(t);return`<tr><td data-l="Test"><b>${esc(t.title)}</b></td><td data-l="Type"><span class="tag ${t.type==="full"?"full":"sec"}">${t.type==="full"?"Full":"Sectional"}</span></td><td data-l="Platform">${esc(t.platform)||"–"}</td><td data-l="Date">${esc(t.date)}</td><td data-l="Score">${r1(x.score)} / ${x.max}</td><td data-l="Score %">${r1(tpc(t))}%</td><td data-l="Percentile">${t.pct??"–"}</td>
+    <td data-l="Sections">${t.secs.map(s=>`<span class="pill">${esc(s.name)} ${Math.round(spc(s))}%</span>`).join("")}</td><td data-l=""><button class="x" style="color:var(--brand);font-weight:600" data-edit="${t.id}">Edit</button> <button class="x" data-del="${t.id}">Delete</button></td></tr>`}).join("")
+    ||`<tr><td colspan="9" style="text-align:center;color:var(--mute)">No mocks yet.</td></tr>`;
+}
+$("#tbody").onclick=e=>{
+  if(e.target.dataset.edit)editTest(e.target.dataset.edit);
+  const id=e.target.dataset.del;if(id&&confirm("Delete this mock? This can’t be undone.")){tests=tests.filter(t=>t.id!=id);save();renderList()}
+};
+
+/* ---------- export / import ---------- */
+function dl(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$("#expJ").onclick=()=>dl(new Blob([JSON.stringify({app:"mock-analyser",version:2,tests},null,2)],{type:"application/json"}),`mock-analyser-${user}.json`);
+$("#expX").onclick=()=>{
+  if(!window.XLSX)return toast("Excel library didn’t load. Check your internet connection.");
+  const rows=type=>{const o=[];tests.filter(t=>t.type===type).forEach(t=>t.secs.forEach((s,i)=>o.push([i?"":t.title,i?"":t.platform,i?"":t.date,i?"":t.time,i?"":(t.pct??""),s.name,s.score,s.max,s.q,s.att,s.cor,s.time,s.pct??"",s.red.join(", "),s.yellow.join(", "),s.green.join(", ")])));return o};
+  const wb=XLSX.utils.book_new();
+  [["Full Mock","full"],["Sectional Mock","sectional"]].forEach(([n,t])=>{const ws=XLSX.utils.aoa_to_sheet([HDR,...rows(t)]);ws["!cols"]=HDR.map((h,i)=>({wch:i>12?30:i?14:26}));XLSX.utils.book_append_sheet(wb,ws,n)});
+  XLSX.writeFile(wb,`mock-analyser-${user}.xlsx`);
+};
+$("#imp").onchange=e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;const rd=new FileReader();
+  const done=([a,u])=>{toast(a||u?`Imported: ${a} added, ${u} updated`:"No mocks found in that file");renderList()};
+  if(/\.json$/i.test(f.name)){rd.onload=()=>{try{const j=JSON.parse(rd.result);done(ingest(Array.isArray(j)?j:(j.tests||[j])))}catch{toast("That file isn’t valid JSON")}};rd.readAsText(f)}
+  else{
+    if(!window.XLSX)return toast("Excel library didn’t load. Check your internet connection.");
+    rd.onload=()=>{try{
+      const wb=XLSX.read(rd.result,{type:"array",cellDates:true}),out=[];
+      [["Full Mock","full"],["Sectional Mock","sectional"]].forEach(([n,type])=>{
+        const ws=wb.Sheets[n];if(!ws)return;let cur=null;
+        XLSX.utils.sheet_to_json(ws,{defval:""}).forEach(r=>{
+          if(String(r["Test Title"]).trim()){cur={type,title:r["Test Title"],platform:r["Platform"],date:r["Date"],time:r["Total Time (min)"],pct:r["Overall Percentile"],sections:[]};out.push(cur)}
+          if(cur&&String(r["Section"]).trim())cur.sections.push({name:r["Section"],score:r["Score"],max:r["Max Marks"],q:r["Questions"],att:r["Attempted"],cor:r["Correct"],time:r["Section Time (min)"],pct:r["Section Percentile"],red:r["Red Area (weak)"],yellow:r["Yellow Area (average)"],green:r["Green Area (strong)"]})})});
+      done(ingest(out))}catch{toast("Couldn’t read that Excel file")}};rd.readAsArrayBuffer(f);
+  }
+};
+
+/* ---------- sample data ---------- */
+$("#loadSample").onclick=()=>{
+  const S=[["Quant",35,["DI","Quadratic"],["Arithmetic"],["Simplification"]],["Reasoning",45,["Puzzles"],["Seating"],["Inequality"]],["English",35,["Para jumbles"],["Cloze"],["Reading comprehension"]],["GA",40,["Static GK"],["Banking awareness"],["Current affairs"]],["Computer",20,["Networking"],["MS Office"],["Fundamentals"]]],T=[55,50,25,28,15],PL=["Oliveboard","Testbook","Adda247","Oliveboard","Testbook"],d=i=>new Date(Date.now()-(6-i)*7*864e5).toISOString().slice(0,10);
+  const mk1=(S0,i,k)=>{const q=S0[1],att=Math.min(q,Math.round(q*(.6+.06*i+k*.02))),cor=Math.min(att,Math.round(att*(.62+.05*i+(k===2?.1:0)-(k===0?.08:0))));return{name:S0[0],score:cor-.25*(att-cor),max:q,q,att,cor,time:T[k]+(i%3),pct:Math.min(99,55+i*6+k*3),red:i%2?[]:S0[2],yellow:S0[3],green:S0[4]}};
+  const full=PL.map((p,i)=>({type:"full",title:"Mains Mock "+(i+1),platform:p,date:d(i),time:180,pct:60+i*7,sections:S.map((s,k)=>mk1(s,i,k))}));
+  const sec=[0,1].map(i=>({type:"sectional",title:"Quant Sectional "+(i+1),platform:"Testbook",date:d(i+5),sections:[mk1(S[0],i+2,0)]}));
+  ingest([...full,...sec]);renderDash();
+};
+
+const sess=localStorage.getItem("mta_session");if(sess&&LS.get("mta_users",{})[sess])login(sess);
+</script>
+</body>
+</html>
