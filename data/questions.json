@@ -1,5 +1,5 @@
 {
- "built": "2026-12-15T05:06:33+00:00",
+ "built": "2026-12-15T05:55:20+00:00",
  "questions": [
   {
    "month": 5,
@@ -1815,15 +1815,15 @@
    "tag": "RBI Guidelines/Statement Based",
    "question": "Which of the statements given above is/are correct?",
    "options": {
-    "A": "Only 1",
-    "B": "Only 2",
-    "C": "Only 1 and 2",
-    "D": "Only 2 and 3",
-    "E": "Only 1 and 3"
+    "A": "Only I",
+    "B": "Only II",
+    "C": "Only I and II",
+    "D": "Only II and III",
+    "E": "Only I and III"
    },
    "answer": "D",
    "solution": "<p>For these notes, full value needs the largest undivided piece to exceed 80% of the area; 50% applies to notes up to ₹20.</p>",
-   "id": "8b6444ea5e"
+   "id": "a5c9de41b2"
   },
   {
    "month": 5,
