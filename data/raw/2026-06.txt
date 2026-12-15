@@ -662,15 +662,15 @@ SOLUTION: IBCA is India's brainchild with Cabinet approval of ₹150 crore, and 
 TAG: International Agreements/Oneliner
 
 QUESTION: Consider the following about <u>Mutilated notes of ₹50, ₹100, ₹200, ₹500 and ₹2000</u>:
-1. Full value is paid if the largest piece exceeds 50% of the area.
-2. Half value is paid if the largest piece is between 40% and 80%.
-3. No value if the largest piece is below 40%.
+ I. Full value is paid if the largest piece exceeds 50% of the area.
+ II. Half value is paid if the largest piece is between 40% and 80%.
+ III. No value if the largest piece is below 40%.
 QUESTION: Which of the statements given above is/are correct?
-A. Only 1
-B. Only 2
-C. Only 1 and 2
-D. Only 2 and 3
-E. Only 1 and 3
+A. Only I
+B. Only II
+C. Only I and II
+D. Only II and III
+E. Only I and III
 ANSWER: D
 SOLUTION: For these notes, full value needs the largest undivided piece to exceed 80% of the area; 50% applies to notes up to ₹20.
 TAG: RBI Guidelines/Statement Based
